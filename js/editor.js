@@ -478,7 +478,7 @@ function isPairEmpty(pair) {
   const itemsEmpty = !pair.items || pair.items.every(i => !i || (typeof i === 'string' ? !i :
     (!i.text && !i.imageUrl && !i.videoUrl && !i.audioUrl && (i.type || 'text') === 'text')));
   const questionsEmpty = (pair.questions || []).every(q => !q.questionText && !q.namingWord &&
-    !(q.choices || []).some(c => c));
+    !(q.choices || []).some(c => c) && !(q.choiceMedia || []).some(hasChoiceMedia));
   return itemsEmpty && questionsEmpty;
 }
 
@@ -951,13 +951,73 @@ function moveQuestionBlock(block, dir) {
   refreshSequencePreview();
 }
 
-function buildChoicesRow(container, choices, correctIndices) {
+// Emplacement image ou son d'une réponse : bouton d'ajout, aperçu (vignette / ▶) et ✕.
+// kind = 'image' | 'audio' ; media = objet { imageUrl, audioUrl } modifié sur place.
+function makeChoiceMediaSlot(kind, media, onChange) {
+  const key = kind === 'image' ? 'imageUrl' : 'audioUrl';
+  const slot = document.createElement('div');
+  slot.className = 'choice-media-slot choice-media-' + kind;
+  const pick = () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = kind === 'image' ? 'image/*' : 'audio/*';
+    input.addEventListener('change', () => {
+      const file = input.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = evt => { media[key] = evt.target.result; render(); onChange(); };
+      reader.readAsDataURL(file);
+    });
+    input.click();
+  };
+  const render = () => {
+    slot.innerHTML = '';
+    const url = media[key];
+    slot.classList.toggle('filled', !!url);
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'pair-action-btn choice-media-add';
+    if (kind === 'image') {
+      addBtn.title = url ? 'Changer l\'image' : 'Ajouter une image';
+      if (url) { const img = document.createElement('img'); img.src = url; img.alt = ''; addBtn.appendChild(img); }
+      else addBtn.textContent = '🖼';
+    } else {
+      addBtn.title = url ? 'Changer le son' : 'Ajouter un son';
+      addBtn.textContent = url ? '🎵' : '🔊';
+    }
+    addBtn.addEventListener('click', pick);
+    slot.appendChild(addBtn);
+    if (!url) return;
+    if (kind === 'audio') {
+      const play = document.createElement('button');
+      play.type = 'button'; play.className = 'pair-action-btn choice-media-play';
+      play.title = 'Écouter'; play.textContent = '▶';
+      play.addEventListener('click', () => playAudioUrl(url));
+      slot.appendChild(play);
+    }
+    const rm = document.createElement('button');
+    rm.type = 'button'; rm.className = 'pair-action-btn choice-media-remove';
+    rm.title = kind === 'image' ? 'Retirer l\'image' : 'Retirer le son'; rm.textContent = '✕';
+    rm.addEventListener('click', () => { media[key] = null; render(); onChange(); });
+    slot.appendChild(rm);
+  };
+  render();
+  return slot;
+}
+
+function getChoiceMediaFromBlock(block) {
+  return Array.from(block.querySelectorAll('.seq-q-choice-wrap'))
+    .map(w => hasChoiceMedia(w._media) ? { imageUrl: w._media.imageUrl || null, audioUrl: w._media.audioUrl || null } : null);
+}
+
+function buildChoicesRow(container, choices, correctIndices, choiceMedia) {
   container.innerHTML = '';
   const corrects = new Set(correctIndices && correctIndices.length ? correctIndices : [0]);
   choices.forEach((val, i) => {
     const isCorrect = corrects.has(i);
     const wrapper = document.createElement('div');
     wrapper.className = 'seq-q-choice-wrap';
+    const m = (choiceMedia || [])[i];
+    wrapper._media = { imageUrl: (m && m.imageUrl) || null, audioUrl: (m && m.audioUrl) || null };
     const { wrap: mvWrap, up, dn } = makeReorderBtns(
       () => moveChoice(container, wrapper, -1),
       () => moveChoice(container, wrapper,  1)
@@ -989,7 +1049,12 @@ function buildChoicesRow(container, choices, correctIndices) {
       input.style.background  = nowCorrect ? 'var(--success-bg)' : 'var(--surface)';
       refreshSequencePreview();
     });
-    wrapper.append(mvWrap, toggle, input);
+    const mediaWrap = document.createElement('div');
+    mediaWrap.className = 'seq-choice-media';
+    mediaWrap.append(
+      makeChoiceMediaSlot('image', wrapper._media, refreshSequencePreview),
+      makeChoiceMediaSlot('audio', wrapper._media, refreshSequencePreview));
+    wrapper.append(mvWrap, toggle, input, mediaWrap);
     container.appendChild(wrapper);
   });
 }
@@ -1009,7 +1074,7 @@ function applyToggleStyle(isCorrect) {
 }
 
 function getCorrectIndicesFromBlock(block) {
-  return Array.from(block.querySelectorAll('.seq-correct-toggle'))
+  return Array.from(block.querySelectorAll('.seq-q-choice-wrap .seq-correct-toggle'))
     .map((t, i) => t.dataset.correct === '1' ? i : -1)
     .filter(i => i >= 0);
 }
@@ -1142,15 +1207,16 @@ function buildSequenceQuestionBlock(q) {
   choicesRow.className = 'seq-q-choices-row seq-q-choices-wrap';
   const initialChoices  = (q.choices && q.choices.length >= 1) ? q.choices : ['', ''];
   const initialCorrects = q.correctIndices && q.correctIndices.length ? q.correctIndices : [0];
-  buildChoicesRow(choicesRow, initialChoices, initialCorrects);
+  buildChoicesRow(choicesRow, initialChoices, initialCorrects, q.choiceMedia);
   numInput.addEventListener('input', () => {
     const n = Math.max(1, parseInt(numInput.value) || 1);
     const existing = Array.from(choicesRow.querySelectorAll('.seq-q-choice')).map(i => i.value);
     const existingCorrects = getCorrectIndicesFromBlock(block);
+    const existingMedia = getChoiceMediaFromBlock(block);
     while (existing.length < n) existing.push('');
     // Réduire le nombre de réponses ne doit pas laisser la question sans bonne réponse.
     const keptCorrects = existingCorrects.filter(i => i < n);
-    buildChoicesRow(choicesRow, existing.slice(0, n), keptCorrects.length ? keptCorrects : [0]);
+    buildChoicesRow(choicesRow, existing.slice(0, n), keptCorrects.length ? keptCorrects : [0], existingMedia);
     refreshSequencePreview();
   });
   const { wrap: numGroup } = makeCounterBtns(numInput,
@@ -1437,6 +1503,8 @@ function readSequenceModal() {
     } else {
       base.choices = Array.from(block.querySelectorAll('.seq-q-choice')).map(i => i.value.trim());
       base.correctIndices = getCorrectIndicesFromBlock(block);
+      const choiceMedia = getChoiceMediaFromBlock(block);
+      if (choiceMedia.some(hasChoiceMedia)) base.choiceMedia = choiceMedia;
     }
     return base;
   });
@@ -1512,11 +1580,15 @@ function refreshSequencePreview() {
     } else {
       const choices = Array.from(block.querySelectorAll('.seq-q-choice')).map(inp => inp.value.trim());
       const corrects = new Set(getCorrectIndicesFromBlock(block));
+      const media = getChoiceMediaFromBlock(block);
       choicesHtml = choices.map((c, ci) => {
         const isCorr = corrects.has(ci);
-        const inner = hasSqCodes(c)
+        const m = media[ci];
+        const mediaHtml = (m && m.imageUrl ? '<img src="' + escapeHtml(m.imageUrl) + '" alt="" style="height:16px;max-width:24px;object-fit:contain;margin-right:3px;border-radius:2px">' : '') +
+          (m && m.audioUrl ? '🔊' : '');
+        const inner = mediaHtml + (hasSqCodes(c)
           ? '<span style="display:inline-flex;gap:2px;align-items:center">' + parseSqCodes(c).map(code => sqCodeSvg(code, 8)).join('') + '</span>'
-          : escapeHtml(c || '?');
+          : (c || m ? escapeHtml(c) : '?'));
         return '<span style="padding:1px 6px;border-radius:4px;display:inline-flex;align-items:center;background:' + (isCorr ? 'var(--success-bg)' : 'var(--surface-2)') + ';border:1px solid ' + (isCorr ? 'var(--success-border)' : 'var(--border)') + '">' + inner + '</span>';
       }).join(' ');
     }

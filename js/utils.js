@@ -230,6 +230,25 @@ function pairSkipsDisplay(pair, ex) {
 function getPairQuestions(pair) {
   return (pair.questions && pair.questions.length) ? pair.questions : [{questionText: pair.questionText || '', choices: pair.choices || []}];
 }
+
+// ── Médias des réponses (choix multiples) ────────────────────────────────────
+// q.choiceMedia est parallèle à q.choices : [{ imageUrl, audioUrl } | null, …].
+function hasChoiceMedia(m) {
+  return !!(m && (m.imageUrl || m.audioUrl));
+}
+function getChoiceMedia(q, i) {
+  const m = (q.choiceMedia || [])[i];
+  return hasChoiceMedia(m) ? m : null;
+}
+// Libellé d'une réponse pour les résultats : son texte, sinon le média qu'elle porte.
+function choiceLabel(q, i) {
+  const text = (q.choices || [])[i] || '';
+  if (text) return text;
+  const m = getChoiceMedia(q, i);
+  if (m && m.imageUrl) return '🖼 Image ' + (i + 1);
+  if (m && m.audioUrl) return '🔊 Son ' + (i + 1);
+  return '';
+}
 // Mot à trous pour la dénomination (ex : BICYCLETTE → B_CY___T_E) : garde la 1re lettre
 // et la ponctuation, masque aléatoirement environ la moitié des autres lettres.
 function makeNamingHint(word) {

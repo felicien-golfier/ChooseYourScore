@@ -383,8 +383,7 @@ function startSequenceQuestion(pair, qIdx, isRetry, isAfterReplay) {
       btn.className = 'sequence-choice-btn';
       btn.dataset.value = choice;
       btn.dataset.orderIndex = String(origIdx);
-      if (hasSqCodes(choice)) btn.appendChild(renderSqChoice(choice));
-      else btn.textContent = choice;
+      fillChoiceBtn(btn, q, origIdx);
       btn.addEventListener('click', () =>
         handleOrderResponse(origIdx, btn, clicked, orderChoices, pair, questions, qIdx, isRetry));
       choicesEl.appendChild(btn);
@@ -393,16 +392,19 @@ function startSequenceQuestion(pair, qIdx, isRetry, isAfterReplay) {
 
   // ── Choix multiples ────────────────────────────────────────────────────────
   } else {
-    const shuffledChoices = q.shuffleAnswers !== false ? shuffleArray([...(q.choices || [])]) : [...(q.choices || [])];
-    const foundAnswers    = new Set();
-    shuffledChoices.forEach(choice => {
+    // Les réponses sont repérées par leur index : une réponse image/son peut ne pas avoir de texte.
+    const numChoices   = (q.choices || []).length;
+    const validCorrect = correctIndices.filter(i => i < numChoices);
+    let order = [...Array(numChoices).keys()];
+    if (q.shuffleAnswers !== false) order = shuffleArray(order);
+    const foundIndices = new Set();
+    order.forEach((origIdx, pos) => {
       const btn = document.createElement('button');
-      btn.className    = 'sequence-choice-btn';
-      btn.dataset.value = choice;
-      if (hasSqCodes(choice)) btn.appendChild(renderSqChoice(choice));
-      else btn.textContent = choice;
+      btn.className     = 'sequence-choice-btn';
+      btn.dataset.index = String(origIdx);
+      fillChoiceBtn(btn, q, origIdx, pos);
       btn.addEventListener('click', () =>
-        handleSequenceResponse(choice, correctAnswers, foundAnswers, pair, questions, qIdx, isRetry));
+        handleSequenceResponse(origIdx, validCorrect, foundIndices, pair, questions, qIdx, isRetry));
       choicesEl.appendChild(btn);
     });
     choicesEl.style.display = 'flex';
@@ -413,33 +415,82 @@ function startSequenceQuestion(pair, qIdx, isRetry, isAfterReplay) {
 }
 
 // ── Gestion des réponses ───────────────────────────────────────────────────
-function handleSequenceResponse(chosen, correctAnswers, foundAnswers, pair, questions, qIdx, isRetry) {
+function handleSequenceResponse(chosenIdx, correctIndices, foundIndices, pair, questions, qIdx, isRetry) {
   if (isWaiting) return;
   const q = questions[qIdx];
   const choicesEl = document.getElementById('sequence-choices');
-  const clickedBtn = Array.from(choicesEl.querySelectorAll('.sequence-choice-btn'))
-    .find(b => b.dataset.value === chosen);
-  const isCorrect = correctAnswers.includes(chosen);
-  responses.push({ pairId: pair.id, type: 'sequence', questionIndex: qIdx, chosen, isCorrect, correctAnswer: correctAnswers[0] || '', correctAnswers, isRetry: !!isRetry, isExample: pairIndex < currentExampleCount, timeMs: Date.now() - pairStartTime });
+  const allBtns = Array.from(choicesEl.querySelectorAll('.sequence-choice-btn'));
+  const btnIndex = b => parseInt(b.dataset.index, 10);
+  const clickedBtn = allBtns.find(b => btnIndex(b) === chosenIdx);
+  const isCorrect = correctIndices.includes(chosenIdx);
+  const correctAnswers = correctIndices.map(i => choiceLabel(q, i));
+  responses.push({ pairId: pair.id, type: 'sequence', questionIndex: qIdx, chosen: choiceLabel(q, chosenIdx), isCorrect, correctAnswer: correctAnswers[0] || '', correctAnswers, isRetry: !!isRetry, isExample: pairIndex < currentExampleCount, timeMs: Date.now() - pairStartTime });
 
   if (isCorrect) {
-    foundAnswers.add(chosen);
+    foundIndices.add(chosenIdx);
     if (clickedBtn) { clickedBtn.classList.add('correct'); clickedBtn.disabled = true; }
-    if (foundAnswers.size < correctAnswers.length) return;
+    if (foundIndices.size < correctIndices.length) return;
     // All correct answers found → advance
     isWaiting = true;
-    Array.from(choicesEl.querySelectorAll('.sequence-choice-btn')).forEach(b => { b.disabled = true; });
+    stopAudio();
+    allBtns.forEach(b => { b.disabled = true; });
     afterFeedback(() => advance(pair, questions, qIdx, isRetry), 700);
   } else {
     // Wrong answer → disable all, show missed, handle retry
     isWaiting = true;
-    Array.from(choicesEl.querySelectorAll('.sequence-choice-btn')).forEach(b => {
+    stopAudio();
+    allBtns.forEach(b => {
       b.disabled = true;
-      if (b.dataset.value === chosen) b.classList.add('incorrect');
+      const idx = btnIndex(b);
+      if (idx === chosenIdx) b.classList.add('incorrect');
       // Only reveal correct answers on the final attempt (retry or no-retry-allowed), not the first wrong attempt when retry is available
-      else if ((isRetry || q.allowRetry === false) && q.highlightCorrectOnRetry !== false && correctAnswers.includes(b.dataset.value) && !foundAnswers.has(b.dataset.value)) b.classList.add('missed');
+      else if ((isRetry || q.allowRetry === false) && q.highlightCorrectOnRetry !== false && correctIndices.includes(idx) && !foundIndices.has(idx)) b.classList.add('missed');
     });
     afterFeedback(() => resolveQuestion(false, q, pair, questions, qIdx, isRetry), 1200);
+  }
+}
+
+// Contenu d'un bouton de réponse : image, texte (ou symboles [sq:…]) et bouton « écouter ».
+// pos (position affichée) sert de repère A, B, C… pour une réponse uniquement sonore.
+function fillChoiceBtn(btn, q, i, pos) {
+  const text  = (q.choices || [])[i] || '';
+  const media = getChoiceMedia(q, i);
+  if (media) btn.classList.add('has-media');
+  if (media && media.imageUrl) {
+    const img = document.createElement('img');
+    img.className = 'choice-img';
+    img.src = media.imageUrl;
+    img.alt = text;
+    img.draggable = false;
+    btn.appendChild(img);
+  }
+  if (media && media.audioUrl) {
+    // Écouter ne répond pas : le clic est arrêté avant d'atteindre le bouton de réponse.
+    const sound = document.createElement('span');
+    sound.className = 'choice-sound';
+    sound.setAttribute('role', 'button');
+    sound.title = 'Écouter';
+    sound.textContent = '🔊';
+    sound.addEventListener('click', e => {
+      e.stopPropagation();
+      if (btn.disabled) return;
+      document.querySelectorAll('#sequence-choices .choice-sound.playing').forEach(el => el.classList.remove('playing'));
+      sound.classList.add('playing');
+      playAudioUrl(media.audioUrl, () => sound.classList.remove('playing'));
+    });
+    btn.appendChild(sound);
+  }
+  if (hasSqCodes(text)) btn.appendChild(renderSqChoice(text));
+  else if (text || !media) {
+    const label = document.createElement('span');
+    label.className = 'choice-text';
+    label.textContent = text;
+    btn.appendChild(label);
+  } else if (!media.imageUrl && pos != null) {
+    const letter = document.createElement('span');
+    letter.className = 'choice-text choice-letter';
+    letter.textContent = String.fromCharCode(65 + pos);
+    btn.appendChild(letter);
   }
 }
 

@@ -866,6 +866,40 @@ tbody td[contenteditable]:focus {
   position: relative;
 }
 
+/* Image / son d'une réponse (choix multiples uniquement) */
+.seq-choice-media {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+
+.order-mode .seq-choice-media {
+  display: none;
+}
+
+.choice-media-slot {
+  display: flex;
+  gap: 1px;
+  align-items: center;
+}
+
+.choice-media-slot.filled .choice-media-add {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.choice-media-add img {
+  width: 22px;
+  height: 22px;
+  object-fit: cover;
+  border-radius: 3px;
+  display: block;
+}
+
+.choice-media-remove {
+  color: var(--danger);
+}
+
 .sq-picker {
   display: flex;
   align-items: center;

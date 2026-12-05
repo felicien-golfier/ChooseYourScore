@@ -484,6 +484,51 @@ body.is-fullscreen .keyboard-hint {
   cursor: default;
 }
 
+/* Réponse avec image et/ou son : contenu empilé */
+.sequence-choice-btn.has-media {
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+}
+
+.sequence-choice-btn .choice-img {
+  display: block;
+  max-width: 220px;
+  max-height: 180px;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  pointer-events: none;
+}
+
+.sequence-choice-btn .choice-sound {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 2.5px solid var(--accent-border);
+  background: var(--accent-bg);
+  font-size: 1.8rem;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.sequence-choice-btn .choice-sound:hover,
+.sequence-choice-btn .choice-sound.playing {
+  transform: scale(1.08);
+  box-shadow: 0 0 0 4px var(--accent-a16);
+}
+
+.sequence-choice-btn:disabled .choice-sound {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.sequence-choice-btn .choice-letter {
+  color: var(--text-2);
+}
+
 .sequence-choice-btn.correct {
   border-color: var(--success);
   background: var(--success-bg);
@@ -618,6 +663,15 @@ body.is-fullscreen .sequence-choice-btn {
   max-width: 360px;
   padding: 24px 32px;
   font-size: 1.9rem;
+}
+
+body.is-fullscreen .sequence-choice-btn.has-media {
+  padding: 18px;
+}
+
+body.is-fullscreen .sequence-choice-btn .choice-img {
+  max-width: 300px;
+  max-height: 240px;
 }
 
 body.is-fullscreen .sequence-choice-btn .sq-profile .sq-zone-svg {

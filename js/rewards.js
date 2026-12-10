@@ -116,12 +116,13 @@ const RW_THEMES = {
     // Couleurs propres à un modèle, à débloquer niveau par niveau.
     // Carotte : cape et lunettes de soleil (lens) ; Patate : cape et blason (crest : bouclier, étendard) ;
     // Brocoli : cape et peintures (paint : peintures des joues, pétales de la couronne de fleurs) ;
-    // Radis : cape et foulard (scarf : foulard de pirate ; pas de rouge, il disparaîtrait sur le radis).
+    // Radis : cape et foulard (scarf : foulard de pirate ; pas de rouge, il disparaîtrait sur le radis) ;
+    // pas de masque de héros pour ce pirate, sa couleur « mask » ne sert qu'à la ceinture.
     speciesColors: {
       carrot: [RW_VEG_CAPE, RW_VEG_MASK, ['lens',  'Lunettes', [['#1d1a28',0],['#e8354a',0],['#2f6bd6',2],['#ff5fa8',3],['#1fa89a',4],['#ffd45c',5]]]],
       potato: [RW_VEG_CAPE, RW_VEG_MASK, ['crest', 'Blason',   [['#2f6bd6',0],['#e8354a',0],['#1fa89a',2],['#8a4fd6',3],['#2b2533',4],['#ffd45c',5]]]],
       broccoli: [RW_VEG_CAPE, RW_VEG_MASK, ['paint', 'Peintures', [['#ff5fa8',0],['#2f6bd6',0],['#ff8a1f',2],['#e8354a',3],['#8a4fd6',4],['#ffd45c',5]]]],
-      radish:   [RW_VEG_CAPE, RW_VEG_MASK, ['scarf', 'Foulard',   [['#2f6bd6',0],['#2b2533',0],['#1fa89a',2],['#ff8a1f',3],['#8a4fd6',4],['#ffd45c',5]]]],
+      radish:   [RW_VEG_CAPE, ['mask', 'Ceinture', RW_VEG_MASK[2]], ['scarf', 'Foulard',   [['#2f6bd6',0],['#2b2533',0],['#1fa89a',2],['#ff8a1f',3],['#8a4fd6',4],['#ffd45c',5]]]],
     },
     accs: [
       { k:'headband', n:'Bandeau de héros',   b:'first'    },

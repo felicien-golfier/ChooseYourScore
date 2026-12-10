@@ -87,13 +87,17 @@ Pas de ceinture (le brocoli n'en a pas).
 ## Radis : « Super-radis », pirate (fait)
 
 Dessin : `js/rewards-veggie-radish.js`, `rwRadishAccs`. Couleurs (`speciesColors.radish`) : cape à
-débloquer (comme les autres), masque libre, **foulard** (`scarf`) à débloquer (bleu et noir, turquoise
+débloquer (comme les autres), ceinture libre, **foulard** (`scarf`) à débloquer (bleu et noir, turquoise
 niv. 2, orange niv. 3, violet niv. 4, or niv. 5 ; pas de rouge, il disparaîtrait sur le radis).
 Ceinture découpée à la forme du corps.
 
+**Pas de masque de super-héros** : un pirate n'en porte pas, à aucun niveau, avec ou sans le bandeau
+sur l'œil (`noMask` toujours vrai). La couleur `mask` ne colore que la ceinture, d'où son libellé
+« Ceinture » dans la fenêtre du compagnon.
+
 | Badge (id) | Touche `acc` | Élément |
 |---|---|---|
-| Premier pas (`first`) | `patch` | Bandeau de pirate sur l'œil droit ; remplace le bandeau de héros (`noMask`) |
+| Premier pas (`first`) | `patch` | Bandeau de pirate sur l'œil droit |
 | Fidèle (`five`) | `scarf` | Foulard de pirate à pois noué sur le côté, découpé à la forme de la tête (`bodyClip`) |
 | Infatigable (`marathon`) | `map` | Carte au trésor dépliée par terre, à droite (chemin en pointillés, croix rouge) |
 | Inarrêtable (`titan`) | `hat` | Tricorne noir à galon doré et petite tête de mort ; remplace la couronne de feuilles du niveau 5 |

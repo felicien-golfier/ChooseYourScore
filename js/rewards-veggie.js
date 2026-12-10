@@ -3,7 +3,7 @@
    niveau 1 à 5, couleurs, accessoires), même cadre 200×240, sol vers y=206.
    Couleurs : accent = cape, étoile et bottes ; mask = masque et ceinture (lens = lunettes, Carotte seulement).
    Le légume garde ses couleurs naturelles (carotte, radis, patate, brocoli).
-   Niveau 1 = petit légume tout nu, 2 = masque de héros et poing levé, 3 = cape et bottes,
+   Niveau 1 = petit légume tout nu, 2 = masque de héros (jamais pour le Radis, pirate) et poing levé, 3 = cape et bottes,
    4 = étoile de héros sur le torse et étincelles, 5 = aura dorée, couronne de feuilles et éclairs.
    Un modèle peut avoir ses propres accessoires, dans son fichier (RW_VEG_ACCS : Carotte →
    rewards-veggie-carrot.js, Patate → rewards-veggie-potato.js,
@@ -146,12 +146,13 @@ function rwVeggieSvg(o) {
 
   // ── Visage ─────────────────────────────────────────────────────────────────
   const ex = [86, 114];
-  if (st >= 2 && !(C && C.noMask)) {
+  const masked = st >= 2 && !(C && C.noMask);
+  if (masked) {
     // masque de héros (remplacé par les lunettes de soleil de Super-carotte quand elles sont portées) : bandeau autour des yeux + petits nœuds sur les côtés
     s += `<path d="M58 ${fy - 8} L72 ${fy - 12} L70 ${fy} Z M142 ${fy - 8} L128 ${fy - 12} L130 ${fy} Z" fill="${M}" stroke="${MK}" stroke-width="2" stroke-linejoin="round"/>` +
       `<path d="M66 ${fy - 8} Q100 ${fy - 24} 134 ${fy - 8} Q138 ${fy + 8} 118 ${fy + 12} Q100 ${fy + 4} 82 ${fy + 12} Q62 ${fy + 8} 66 ${fy - 8} Z" fill="${M}" stroke="${MK}" stroke-width="2.5" stroke-linejoin="round"/>`;
   }
-  s += ex.map(x => `<ellipse cx="${x}" cy="${fy}" rx="7" ry="8.5" fill="#fff" stroke="${st >= 2 ? MK : RW_VEG_EYE}" stroke-width="2"/>` +
+  s += ex.map(x => `<ellipse cx="${x}" cy="${fy}" rx="7" ry="8.5" fill="#fff" stroke="${masked ? MK : RW_VEG_EYE}" stroke-width="2"/>` +
     `<ellipse cx="${x + 1}" cy="${fy + 1}" rx="4" ry="5.2" fill="${RW_VEG_EYE}"/>` +
     `<circle cx="${x - 0.5}" cy="${fy - 2}" r="1.8" fill="#fff"/>`).join('');
   s += `<ellipse cx="${100 - 30}" cy="${fy + 14}" rx="6" ry="3.8" fill="#ff7f9a" opacity=".5"/><ellipse cx="${100 + 30}" cy="${fy + 14}" rx="6" ry="3.8" fill="#ff7f9a" opacity=".5"/>`;

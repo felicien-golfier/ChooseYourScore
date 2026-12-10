@@ -220,6 +220,55 @@ function appendSeqLayoutBreak(container) {
 }
 function newId(p) { return p + '_' + Date.now() + '_' + Math.random().toString(36).slice(2,6); }
 function escapeHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// Forme d'un caractère pour la recherche : minuscule, sans accent (« É » → « e »).
+function searchChar(c) { return c.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+function searchText(s) { return Array.from(String(s || '')).map(searchChar).join(''); }
+
+// Ajoute `text` à `parent` en surlignant (<mark>) la première occurrence de `query`,
+// sans tenir compte des accents ni de la casse.
+function appendHighlighted(parent, text, query) {
+  const chars = Array.from(String(text || ''));
+  const q = searchText(query).trim();
+  // Position de chaque caractère d'origine dans le texte normalisé.
+  const starts = []; let norm = '';
+  chars.forEach(c => { starts.push(norm.length); norm += searchChar(c); });
+  const at = q ? norm.indexOf(q) : -1;
+  if (at < 0) { parent.appendChild(document.createTextNode(chars.join(''))); return; }
+  let i = 0; while (i < chars.length && starts[i] + searchChar(chars[i]).length <= at) i++;
+  let j = i; while (j < chars.length && starts[j] < at + q.length) j++;
+  const mark = document.createElement('mark');
+  mark.textContent = chars.slice(i, j).join('');
+  parent.append(chars.slice(0, i).join(''), mark, chars.slice(j).join(''));
+}
+
+// Dossier d'exercices d'un patient : celui choisi dans sa fiche, sinon le dossier
+// qui porte son nom (sans tenir compte des accents, de la casse, des espaces ni de la ponctuation).
+function patientFolder(patient) {
+  if (!patient) return null;
+  if (patient.folderId) {
+    const chosen = folders.find(f => f.id === patient.folderId);
+    if (chosen) return chosen;
+  }
+  return patientFolderByName(patient);
+}
+function patientFolderByName(patient) {
+  const nameKey = s => searchText(s).replace(/[^a-z0-9]+/g, ' ').trim();
+  const key = nameKey(patient.name);
+  return key ? folders.find(f => nameKey(f.name) === key) || null : null;
+}
+
+// « aujourd'hui », « hier », « il y a 3 j », « il y a 2 sem. », puis la date.
+function relativeDayFr(iso) {
+  const d = new Date(iso), today = new Date();
+  const days = Math.round((new Date(today.getFullYear(), today.getMonth(), today.getDate()) -
+                           new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+  if (days <= 0) return "aujourd'hui";
+  if (days === 1) return 'hier';
+  if (days < 7)  return 'il y a ' + days + ' j';
+  if (days < 35) return 'il y a ' + Math.floor(days / 7) + ' sem.';
+  return 'le ' + d.toLocaleDateString('fr-FR');
+}
 // Vrai si la paire n'a pas de phase d'affichage chronométrée : les items restent
 // affichés avec la question. Cas d'une paire réglée à 0 s, ou d'une paire qui
 // suit la durée de l'exercice quand celle-ci vaut 0.

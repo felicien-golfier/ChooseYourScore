@@ -7,16 +7,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&family=Comic+Neue:wght@400;700&family=Oswald:wght@400;700&family=Playfair+Display:wght@400;700&family=Raleway:wght@400;700&family=Pacifico&family=Indie+Flower&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/reset.css?v=93">
-  <link rel="stylesheet" href="css/variables.css?v=93">
-  <link rel="stylesheet" href="css/base.css?v=93">
-  <link rel="stylesheet" href="css/layout.css?v=93">
-  <link rel="stylesheet" href="css/session.css?v=93">
-  <link rel="stylesheet" href="css/editor.css?v=93">
-  <link rel="stylesheet" href="css/results.css?v=93">
-  <link rel="stylesheet" href="css/responsive.css?v=93">
-  <link rel="stylesheet" href="css/playful.css?v=93">
-  <link rel="stylesheet" href="css/rewards.css?v=93">
+  <link rel="stylesheet" href="css/reset.css?v=94">
+  <link rel="stylesheet" href="css/variables.css?v=94">
+  <link rel="stylesheet" href="css/base.css?v=94">
+  <link rel="stylesheet" href="css/layout.css?v=94">
+  <link rel="stylesheet" href="css/session.css?v=94">
+  <link rel="stylesheet" href="css/editor.css?v=94">
+  <link rel="stylesheet" href="css/results.css?v=94">
+  <link rel="stylesheet" href="css/responsive.css?v=94">
+  <link rel="stylesheet" href="css/playful.css?v=94">
+  <link rel="stylesheet" href="css/rewards.css?v=94">
 </head>
 <body>
 <canvas id="confetti-canvas"></canvas>
@@ -47,10 +47,6 @@
         <div id="paused-list" class="paused-list"></div>
       </div>
       <div class="form-group">
-        <label>Exercice</label>
-        <div id="exercise-picker" class="exercise-picker"></div>
-      </div>
-      <div class="form-group">
         <label for="patient-select-setup">Patient</label>
         <select id="patient-select-setup"></select>
       </div>
@@ -58,6 +54,16 @@
       <div class="form-group" id="new-patient-row">
         <label for="new-patient-name">Nom du nouveau patient</label>
         <input id="new-patient-name" type="text" placeholder="ex. Marie Dubois" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label id="exercise-picker-label" for="exercise-search">Exercice</label>
+        <div class="exercise-search">
+          <span class="exercise-search-icon" aria-hidden="true">🔍</span>
+          <input type="text" id="exercise-search" placeholder="Rechercher un exercice…" autocomplete="off">
+          <button type="button" id="exercise-search-clear" class="exercise-search-clear" title="Effacer la recherche" aria-label="Effacer la recherche">✕</button>
+        </div>
+        <div id="exercise-picker" class="exercise-picker"></div>
+        <div id="exercise-picker-hint" class="exercise-picker-hint"></div>
       </div>
       <div class="form-group">
         <label class="checkbox-row">
@@ -397,6 +403,11 @@
         <input type="text" id="patient-dob" inputmode="numeric" placeholder="JJ/MM/AAAA" maxlength="10" autocomplete="off">
       </div>
       <div class="form-group">
+        <label class="editor-section-label" for="patient-folder">Dossier d'exercices</label>
+        <select id="patient-folder"></select>
+        <small class="field-hint">Seuls les exercices de ce dossier s'affichent quand on choisit ce patient dans l'onglet Exercice.</small>
+      </div>
+      <div class="form-group">
         <label class="editor-section-label" for="patient-notes-field">Notes</label>
         <textarea id="patient-notes-field" rows="3" placeholder="Informations, antécédents, remarques…"></textarea>
       </div>
@@ -621,30 +632,30 @@
 </div>
 
 <script src="chart.umd.min.js"></script>
-<script src="js/settings.js?v=93"></script>
-<script src="js/celebration.js?v=93"></script>
-<script src="js/data.js?v=93"></script>
-<script src="js/utils.js?v=93"></script>
-<script src="js/ui.js?v=93"></script>
-<script src="js/nav.js?v=93"></script>
-<script src="js/setup.js?v=93"></script>
-<script src="js/session.js?v=93"></script>
-<script src="js/pause.js?v=93"></script>
-<script src="js/editor.js?v=93"></script>
-<script src="js/patients.js?v=93"></script>
-<script src="js/rewards-robot-orb.js?v=93"></script>
-<script src="js/rewards-robot-spike.js?v=93"></script>
-<script src="js/rewards-robot-tank.js?v=93"></script>
-<script src="js/rewards-robot-bolt.js?v=93"></script>
-<script src="js/rewards-robot.js?v=93"></script>
-<script src="js/rewards-veggie-carrot.js?v=93"></script>
-<script src="js/rewards-veggie-potato.js?v=93"></script>
-<script src="js/rewards-veggie-broccoli.js?v=93"></script>
-<script src="js/rewards-veggie-radish.js?v=93"></script>
-<script src="js/rewards-veggie.js?v=93"></script>
-<script src="js/rewards.js?v=93"></script>
-<script src="js/rewards-ui.js?v=93"></script>
-<script src="js/results.js?v=93"></script>
+<script src="js/settings.js?v=94"></script>
+<script src="js/celebration.js?v=94"></script>
+<script src="js/data.js?v=94"></script>
+<script src="js/utils.js?v=94"></script>
+<script src="js/ui.js?v=94"></script>
+<script src="js/nav.js?v=94"></script>
+<script src="js/setup.js?v=94"></script>
+<script src="js/session.js?v=94"></script>
+<script src="js/pause.js?v=94"></script>
+<script src="js/editor.js?v=94"></script>
+<script src="js/patients.js?v=94"></script>
+<script src="js/rewards-robot-orb.js?v=94"></script>
+<script src="js/rewards-robot-spike.js?v=94"></script>
+<script src="js/rewards-robot-tank.js?v=94"></script>
+<script src="js/rewards-robot-bolt.js?v=94"></script>
+<script src="js/rewards-robot.js?v=94"></script>
+<script src="js/rewards-veggie-carrot.js?v=94"></script>
+<script src="js/rewards-veggie-potato.js?v=94"></script>
+<script src="js/rewards-veggie-broccoli.js?v=94"></script>
+<script src="js/rewards-veggie-radish.js?v=94"></script>
+<script src="js/rewards-veggie.js?v=94"></script>
+<script src="js/rewards.js?v=94"></script>
+<script src="js/rewards-ui.js?v=94"></script>
+<script src="js/results.js?v=94"></script>
 <script>initData().then(() => { initSetup(); initSettings(); initRewards(); },
   () => alert('Impossible d\'ouvrir le stockage local du navigateur (navigation privée ?). Les exercices ne peuvent pas être chargés.'));</script>
 </body>

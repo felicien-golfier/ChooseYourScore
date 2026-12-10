@@ -42,6 +42,7 @@ function renderPatientDetail() {
   document.getElementById('patient-dob').value         = isoDateToFr(patient.birthDate);
   document.getElementById('patient-dob').classList.remove('input-invalid');
   document.getElementById('patient-notes-field').value = patient.notes || '';
+  renderPatientFolderSelect(patient);
   renderPatientReward(patient);
 
   const patientSessions = sessions
@@ -114,7 +115,7 @@ document.getElementById('btn-new-patient').addEventListener('click', () => {
 document.getElementById('patient-name-input').addEventListener('input', () => {
   const p = getSelectedPatient(); if (!p) return;
   p.name = document.getElementById('patient-name-input').value;
-  savePatients(); renderPatientSidebar();
+  savePatients(); renderPatientSidebar(); renderPatientFolderSelect(p);
 });
 
 document.getElementById('patient-dob').addEventListener('input', () => {
@@ -131,6 +132,30 @@ document.getElementById('patient-dob').addEventListener('change', () => {
   if (!iso) { dobInput.classList.add('input-invalid'); return; }
   dobInput.classList.remove('input-invalid');
   p.birthDate = iso;
+  savePatients();
+});
+
+// Dossier d'exercices du patient : « Automatique » prend le dossier qui porte son nom.
+function renderPatientFolderSelect(patient) {
+  const select = document.getElementById('patient-folder');
+  select.innerHTML = '';
+  const byName = patientFolderByName(patient);
+  const auto = document.createElement('option');
+  auto.value = '';
+  auto.textContent = byName ? 'Automatique : dossier « ' + byName.name + ' »' : 'Aucun (tous les dossiers)';
+  select.appendChild(auto);
+  folders.forEach(f => {
+    const opt = document.createElement('option');
+    opt.value = f.id; opt.textContent = '📁 ' + f.name;
+    select.appendChild(opt);
+  });
+  select.value = folders.some(f => f.id === patient.folderId) ? patient.folderId : '';
+}
+
+document.getElementById('patient-folder').addEventListener('change', () => {
+  const p = getSelectedPatient(); if (!p) return;
+  const val = document.getElementById('patient-folder').value;
+  if (val) p.folderId = val; else delete p.folderId;
   savePatients();
 });
 

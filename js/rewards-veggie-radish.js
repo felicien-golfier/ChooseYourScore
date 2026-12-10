@@ -3,7 +3,8 @@
    `face` sur le visage et la tête (bandeau sur l'œil, foulard, tricorne), `hand` avant
    les bras (sabre en bois dans le poing droit, longue-vue dans la main gauche),
    `front` devant tout (perroquet sur l'épaule gauche et son feu, carte au trésor au sol).
-   noMask : le bandeau sur l'œil remplace le bandeau de héros ; noCrown : le tricorne
+   noMask : toujours vrai, un pirate ne porte pas le masque de super-héros (même sans
+   bandeau sur l'œil) ; la couleur « mask » ne sert qu'à la ceinture. noCrown : le tricorne
    remplace la couronne de feuilles du niveau 5. « fire » (perroquet crache du feu)
    dessine aussi le perroquet, même s'il n'est pas équipé à part.
    Les touches sont reliées aux badges dans RW_THEMES.veggie.speciesAccs.radish
@@ -87,5 +88,5 @@ function rwRadishAccs({ acc, SC, st, fist, bodyClip }) {
       `<path d="M-4 0 L-4 4 M2 0 L2 4" stroke="#8a7f86" stroke-width="2" stroke-linecap="round"/></g>`;
   }
 
-  return { face, hand, front, noMask: !!acc.patch, noCrown: !!acc.hat };
+  return { face, hand, front, noMask: true, noCrown: !!acc.hat };
 }

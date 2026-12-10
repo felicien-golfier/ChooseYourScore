@@ -33,7 +33,7 @@ Un « exercice terminé » est une session non partielle. Une session arrêtée 
 |---|---|---|
 | Noms des niveaux | Prototype, Recrue, Pilote, Élite, Légende | Graine, Pousse, Costaud, Super-légume, Légende |
 | Modèles | Orbe, Cube, Lame, Char | Carotte, Radis, Patate, Brocoli |
-| Couleurs | carrosserie, détails, yeux (certaines verrouillées jusqu’au niveau 2 à 5, voir `RW_THEMES.robot.colors`) | cape, masque ; chaque légume a sa propre liste (cape et lunettes / blason / peintures / foulard à débloquer, voir `RW_THEMES.veggie.speciesColors`) |
+| Couleurs | carrosserie, détails, yeux (certaines verrouillées jusqu’au niveau 2 à 5, voir `RW_THEMES.robot.colors`) | cape, masque ; chaque légume a sa propre liste (cape et lunettes / blason / peintures / foulard à débloquer, voir `RW_THEMES.veggie.speciesColors`). Le Radis, pirate, n'a jamais le masque de héros : sa couleur « masque » s'appelle « Ceinture » |
 | Nom par défaut (un par modèle, modifiable dans la fenêtre du compagnon) | Orbe Zéphyr, Cube Boulon, Lame Shuriken, Char Bulldo | Carotte Capitaine Croc, Radis Barbe-Rose, Patate Sire Patate, Brocoli Brocoman |
 
 ## Badges, accessoires et collection par modèle
